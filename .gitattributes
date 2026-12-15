@@ -1,0 +1,6 @@
+# Pre-rendered snapshots and sample data are documentation, not source,
+# so the repository language stats reflect the Python engine.
+dashboard.html linguist-documentation linguist-vendored=false
+report.html linguist-documentation
+samples/* linguist-documentation
+rules/* linguist-documentation=false
