@@ -1,0 +1,39 @@
+From: HawkEye News <news@hawkeye-example.com>
+To: parksehyeog54@example.com
+Reply-To: news@hawkeye-example.com
+Return-Path: <bounce@hawkeye-example.com>
+Subject: [HawkEye] =?utf-8?b?MTLsm5Qg65GY7Ke4IOyjvCDrs7TslYgg6rO17KeA?=
+Date: Mon, 14 Dec 2026 08:30:00 +0900
+Message-ID: <20261214083000.9a1c@hawkeye-example.com>
+Authentication-Results: mx.example.com; spf=pass
+ smtp.mailfrom=hawkeye-example.com; dkim=pass header.d=hawkeye-example.com;
+ dmarc=pass header.from=hawkeye-example.com
+Received-SPF: Pass (domain of hawkeye-example.com designates 192.0.2.10 as
+ permitted sender)
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============8925949716467224116=="
+
+--===============8925949716467224116==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: base64
+
+7JWI64WV7ZWY7IS47JqULCBIYXdrRXllIOyatOyYge2MgOyeheuLiOuLpC4KCuydtOuyiCDso7wg
+6rO17KeA7IKs7ZWt7J20IO2ZiO2OmOydtOyngOyXkCDsmKzrnbzsmZTsirXri4jri6QuIOyekOyE
+uO2VnCDrgrTsmqnsnYAg6rO17KeAIO2OmOydtOyngOyXkOyEnCDrs7Tsi6Qg7IiYIOyeiOyKteuL
+iOuLpC4KaHR0cHM6Ly9oYXdrZXllLWV4YW1wbGUuY29tL25vdGljZXMvNDIKCuusuOydmOuKlCDs
+nbQg66mU7J287JeQIO2ajOyLoO2VtCDso7zshLjsmpQuCkhhd2tFeWUg7Jq07JiB7YyACg==
+
+--===============8925949716467224116==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: base64
+MIME-Version: 1.0
+
+PGh0bWw+PGJvZHk+CjxwPuyViOuFle2VmOyEuOyalCwgSGF3a0V5ZSDsmrTsmIHtjIDsnoXri4jr
+i6QuPC9wPgo8cD7snbTrsogg7KO8IOqzteyngOyCrO2VreydtCDtmYjtjpjsnbTsp4Dsl5Ag7Jis
+65287JmU7Iq164uI64ukLjwvcD4KPHA+PGEgaHJlZj0iaHR0cHM6Ly9oYXdrZXllLWV4YW1wbGUu
+Y29tL25vdGljZXMvNDIiPuqzteyngOyCrO2VrSDrs7TquLA8L2E+PC9wPgo8cD7rrLjsnZjripQg
+7J20IOuplOydvOyXkCDtmozsi6DtlbQg7KO87IS47JqULjxicj5IYXdrRXllIOyatOyYge2MgDwv
+cD4KPC9ib2R5PjwvaHRtbD4K
+
+--===============8925949716467224116==--

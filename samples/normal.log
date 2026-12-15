@@ -1,0 +1,28 @@
+Dec 14 08:01:12 web01 sshd[2201]: Accepted publickey for parksehyeog from 192.0.2.44 port 51234 ssh2
+Dec 14 08:01:12 web01 sshd[2201]: pam_unix(sshd:session): session opened for user parksehyeog by (uid=0)
+192.0.2.44 - - [14/Dec/2026:08:02:10 +0900] "GET / HTTP/1.1" 200 5123 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+192.0.2.44 - - [14/Dec/2026:08:02:41 +0900] "GET /assets/app.css HTTP/1.1" 200 9412 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+192.0.2.44 - - [14/Dec/2026:08:03:05 +0900] "GET /api/v1/notices HTTP/1.1" 200 812 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+192.0.2.44 - - [14/Dec/2026:08:11:22 +0900] "GET /login HTTP/1.1" 200 2210 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+Dec 14 08:11:40 web01 sshd[2288]: Failed password for parksehyeog from 192.0.2.44 port 51240 ssh2
+192.0.2.44 - - [14/Dec/2026:08:11:48 +0900] "GET /api/v1/users/me HTTP/1.1" 200 640 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+Dec 14 08:11:52 web01 sshd[2289]: Accepted password for parksehyeog from 192.0.2.44 port 51244 ssh2
+192.0.2.44 - - [14/Dec/2026:08:24:03 +0900] "GET /dashboard HTTP/1.1" 200 7310 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+192.0.2.44 - - [14/Dec/2026:08:39:55 +0900] "GET /api/v1/reports?month=12 HTTP/1.1" 200 15420 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+Dec 14 09:02:14 web01 sshd[2410]: Failed password for invalid user oldtest from 192.0.2.88 port 40122 ssh2
+192.0.2.61 - - [14/Dec/2026:09:05:17 +0900] "GET /notice/118 HTTP/1.1" 200 3320 "-" "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1"
+192.0.2.61 - - [14/Dec/2026:09:05:19 +0900] "GET /assets/app.js HTTP/1.1" 200 21033 "-" "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1"
+192.0.2.61 - - [14/Dec/2026:09:12:02 +0900] "GET /mypage HTTP/1.1" 200 4010 "-" "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1"
+Dec 14 09:38:51 web01 sshd[2432]: Failed password for invalid user oldtest from 192.0.2.88 port 40318 ssh2
+192.0.2.44 - - [14/Dec/2026:09:47:30 +0900] "GET /api/v1/notices HTTP/1.1" 200 795 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+192.0.2.44 - - [14/Dec/2026:10:03:08 +0900] "GET /admin/ HTTP/1.1" 200 5120 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+192.0.2.44 - - [14/Dec/2026:10:03:25 +0900] "GET /admin/members HTTP/1.1" 200 18400 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+192.0.2.61 - - [14/Dec/2026:10:18:44 +0900] "GET /login HTTP/1.1" 200 2210 "-" "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1"
+192.0.2.61 - - [14/Dec/2026:10:19:02 +0900] "GET /api/v1/users/me HTTP/1.1" 200 640 "-" "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1"
+192.0.2.44 - - [14/Dec/2026:10:22:05 +0900] "POST /api/v1/notices HTTP/1.1" 201 388 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+192.0.2.44 - - [14/Dec/2026:10:42:11 +0900] "GET /api/v1/reports/2026-11 HTTP/1.1" 200 22105 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+192.0.2.44 - - [14/Dec/2026:11:02:33 +0900] "GET /notice/117 HTTP/1.1" 200 3105 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+192.0.2.61 - - [14/Dec/2026:11:20:06 +0900] "GET /assets/app.css HTTP/1.1" 200 9412 "-" "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1"
+192.0.2.44 - - [14/Dec/2026:11:33:47 +0900] "GET /api/v1/notices HTTP/1.1" 200 830 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+192.0.2.44 - - [14/Dec/2026:11:51:09 +0900] "GET /dashboard HTTP/1.1" 200 7288 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+Dec 14 18:07:02 web01 sshd[3311]: Disconnected from user parksehyeog 192.0.2.44 port 51244

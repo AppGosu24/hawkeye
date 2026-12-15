@@ -1,0 +1,8 @@
+# HawkEye 노출면 점검 — 포트 덤프 예시 (ss -tlnp 출력 형식)
+State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process
+LISTEN 0      128          0.0.0.0:3306       0.0.0.0:*     users:(("mysqld",pid=1121,fd=21))
+LISTEN 0      128          0.0.0.0:6379       0.0.0.0:*     users:(("redis-server",pid=1188,fd=6))
+LISTEN 0      511          0.0.0.0:80         0.0.0.0:*     users:(("nginx",pid=900,fd=6))
+LISTEN 0      128             [::]:27017         [::]:*     users:(("mongod",pid=1202,fd=11))
+LISTEN 0      4096      127.0.0.1:8000       0.0.0.0:*     users:(("python3",pid=2044,fd=3))
+LISTEN 0      128             [::]:22            [::]:*     users:(("sshd",pid=701,fd=3))

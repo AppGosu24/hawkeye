@@ -1,0 +1,49 @@
+{
+  "kind": "hawkeye-canary-registry",
+  "version": 1,
+  "generated_at": "2026-12-14T09:00:10+09:00",
+  "summary": {
+    "total": 3,
+    "by_kind": {
+      "env_secret": 1,
+      "json_key": 0,
+      "honeypot_path": 1,
+      "canary_wallet_hint": 1
+    },
+    "trap_paths": 1,
+    "builtin_paths": 7,
+    "all_paths": 7
+  },
+  "tokens": [
+    {
+      "id": "HE-CANARY-7C4A19E2",
+      "marker": "HAWKEYE_CANARY_9F3B2D7E5A1C6048",
+      "kind": "env_secret",
+      "kind_label": "가짜 .env 시크릿",
+      "label": "운영 .env 미끼",
+      "created_at": "2026-12-14T09:00:00+09:00",
+      "filename": ".env.canary",
+      "path": ""
+    },
+    {
+      "id": "HE-CANARY-2B8D5F01",
+      "marker": "HAWKEYE_CANARY_4C6E9A2B7D3F1058",
+      "kind": "honeypot_path",
+      "kind_label": "미끼 경로",
+      "label": "관리자 경로 미끼",
+      "created_at": "2026-12-14T09:00:05+09:00",
+      "filename": "canary_paths.txt",
+      "path": "/trap/admin"
+    },
+    {
+      "id": "HE-CANARY-C31F70AA",
+      "marker": "HAWKEYE_CANARY_0A7D3E5B9C1F2846",
+      "kind": "canary_wallet_hint",
+      "kind_label": "가짜 지갑 힌트",
+      "label": "지갑 힌트 미끼",
+      "created_at": "2026-12-14T09:00:10+09:00",
+      "filename": "wallet_hint.canary.txt",
+      "path": ""
+    }
+  ]
+}

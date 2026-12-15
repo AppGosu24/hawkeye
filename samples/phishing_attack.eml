@@ -1,0 +1,66 @@
+From: =?utf-8?b?64Sk7J2067KEIOqzoOqwneyEvO2EsA==?= <security@naverr.com>
+To: parksehyeog54@example.com
+Reply-To: support@paypa1-secure.com
+Return-Path: <bounce@mail-bulk-delivery.top>
+Subject: =?utf-8?b?W+q4tOq4iV0g7ZqM7JuQ64uY7J2YIOqzhOygleydtCDsoJXsp4DrkKAg?=
+ =?utf-8?b?7JiI7KCV7J6F64uI64ukIOKAlCAyNOyLnOqwhCDrgrQg67O47J24IOyduOymnSA=?=
+ =?utf-8?b?7ZWE7JqU?=
+Date: Mon, 14 Dec 2026 09:12:44 +0900
+Message-ID: <20261214091244.7f3a@mail-bulk-delivery.top>
+Authentication-Results: mx.example.com; spf=fail smtp.mailfrom=naverr.com;
+ dkim=fail header.d=naverr.com; dmarc=fail header.from=naverr.com
+Received-SPF: Fail (domain of naverr.com does not designate 203.0.113.55 as
+ permitted sender) client-ip=203.0.113.55
+X-Mailer: PHPMailer 6.8.0
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============2436652152801892141=="
+
+--===============2436652152801892141==
+Content-Type: multipart/alternative;
+ boundary="===============2469054784802558530=="
+
+--===============2469054784802558530==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: base64
+
+7JWI64WV7ZWY7IS47JqULCDrhKTsnbTrsoQg6rOg6rCd7IS87YSw7J6F64uI64ukLgoK7ZqM7JuQ
+64uY7J2YIOqzhOygleyXkOyEnCDruYTsoJXsg4Eg66Gc6re47J247J20IOqwkOyngOuQmOyWtCAy
+NOyLnOqwhCDrgrTsl5Ag67O47J24IOyduOymneydtCDtlYTsmpTtlanri4jri6QuCuyngOq4iCDt
+mZXsnbjtlZjsp4Ag7JWK7Jy866m0IOqzhOygleydtCDsoJXsp4DrkKnri4jri6QuCgrqs4TsoJUg
+7ZmV7J24OiBodHRwczovL25pZC5uYXZlci5jb20vbG9naW4gKOyLpOygnCDrp4Htgaw6IGh0dHA6
+Ly8yMDMuMC4xMTMuNTUvbmF2ZXItbG9naW4vdmVyaWZ5KQrqs4TsoJUg7ZmV7J247ZWY6riwOiBo
+dHRwczovL2JpdC5seS8zeE5hdmVyQ2hlY2sK66y47J2YOiBodHRwczovL25hdmVyLmNvbS5zZWN1
+cml0eS1jaGVjay50b3AvaGVscAoK7J247Kad67KI7Zi47JmAIOu5hOuwgOuyiO2YuOulvCDtmozs
+i6DtlbQg7KO87Iuc66m0IO2ZleyduO2VtCDrk5zrpqzqsqDsirXri4jri6QuCuyyqOu2gOuQnCDq
+sbDrnpjrqoXshLjshJzrpbwg7Je07Ja0IO2ZleyduO2VtCDso7zshLjsmpQuCg==
+
+--===============2469054784802558530==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: base64
+MIME-Version: 1.0
+
+PGh0bWw+PGJvZHk+CjxwPuyViOuFle2VmOyEuOyalCwg64Sk7J2067KEIOqzoOqwneyEvO2EsOye
+heuLiOuLpC48L3A+CjxwPu2ajOybkOuLmOydmCDqs4TsoJXsl5DshJwg67mE7KCV7IOBIOuhnOq3
+uOyduOydtCDqsJDsp4DrkJjslrQgPGI+MjTsi5zqsIQg64K0PC9iPuyXkCDrs7jsnbgg7J247Kad
+7J20IO2VhOyalO2VqeuLiOuLpC4K7KeA6riIIO2ZleyduO2VmOyngCDslYrsnLzrqbQg6rOE7KCV
+7J20IOygleyngOuQqeuLiOuLpC48L3A+CjxwPjxhIGhyZWY9Imh0dHA6Ly8yMDMuMC4xMTMuNTUv
+bmF2ZXItbG9naW4vdmVyaWZ5Ij5odHRwczovL25pZC5uYXZlci5jb20vbG9naW48L2E+PC9wPgo8
+cD48YSBocmVmPSJodHRwczovL2JpdC5seS8zeE5hdmVyQ2hlY2siPuqzhOyglSDtmZXsnbjtlZjq
+uLA8L2E+PC9wPgo8cD7rrLjsnZg6IDxhIGhyZWY9Imh0dHBzOi8vbmF2ZXIuY29tLnNlY3VyaXR5
+LWNoZWNrLnRvcC9oZWxwIj7qs6DqsJ3shLzthLA8L2E+PC9wPgo8cD7snbjspp3rsojtmLjsmYAg
+67mE67CA67KI7Zi466W8IO2ajOyLoO2VtCDso7zsi5zrqbQg7ZmV7J247ZW0IOuTnOumrOqyoOyK
+teuLiOuLpC4K7LKo67aA65CcIOqxsOuemOuqheyEuOyEnOulvCDsl7TslrQg7ZmV7J247ZW0IOyj
+vOyEuOyalC48L3A+CjwvYm9keT48L2h0bWw+Cg==
+
+--===============2469054784802558530==--
+
+--===============2436652152801892141==
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="invoice_2026.pdf.exe"
+MIME-Version: 1.0
+
+TVqQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAABoYXdrZXllLXNhbXBsZS1wbGFjZWhvbGRlcg==
+
+--===============2436652152801892141==--
