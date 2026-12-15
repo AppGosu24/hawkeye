@@ -1,0 +1,37 @@
+title: 웹 RCE·명령 주입 프로브
+id: hk-sigma-0003
+status: experimental
+description: >-
+  URL·경로에 셸 명령, 명령 주입 구분자, 원격 실행 경로를 넣어 서버에서
+  명령을 실행시키려는 요청을 찾습니다.
+author: HawkEye
+level: high
+tags:
+  - attack.initial_access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection_shell_tokens:
+    path|contains:
+      - ';cat '
+      - '|cat '
+      - '/bin/sh'
+      - '/bin/bash'
+      - '$(id)'
+      - '`id`'
+      - 'cmd.exe'
+      - 'powershell'
+  selection_traversal_read:
+    path|contains|all:
+      - '../'
+      - '/etc/passwd'
+  selection_cgi_probe:
+    path|contains|all:
+      - '/cgi-bin/'
+      - '?'
+  condition: selection_shell_tokens or selection_traversal_read or selection_cgi_probe
+falsepositives:
+  - 보안 점검 도구가 스스로 진단 요청을 보내는 경우
+references:
+  - https://attack.mitre.org/techniques/T1190/

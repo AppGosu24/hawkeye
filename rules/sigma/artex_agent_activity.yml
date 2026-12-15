@@ -1,0 +1,29 @@
+title: ARTEX 자동화 에이전트 실행 지표
+id: hk-sigma-0001
+status: experimental
+description: >-
+  ARTEX 같은 LLM 다중 에이전트 공격 프레임워크가 남기는 명령줄 흔적
+  (artex_agent, artx, --target 대역 지정)을 프로세스 로그에서 찾습니다.
+author: HawkEye
+level: critical
+tags:
+  - attack.execution
+  - attack.t1059.006
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_agent:
+    process|contains:
+      - 'artex_agent'
+      - 'artx_agent'
+      - '/opt/tools/artex'
+  selection_cli:
+    process|contains|all:
+      - 'artex'
+      - '--target'
+  condition: selection_agent or selection_cli
+falsepositives:
+  - 자체 개발 도구 이름에 artex 가 들어간 경우 (화이트리스트로 제외)
+references:
+  - https://attack.mitre.org/techniques/T1059/006/
