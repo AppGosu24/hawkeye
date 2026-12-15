@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.venv/
+venv/
+
+# Local secrets and data — never commit these
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated reports and local decoys
+report_output/
+canary_decoys/
+*.local.json
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
