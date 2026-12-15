@@ -308,6 +308,15 @@ Required Notice: Copyright 2026 AppGosu24 (Park Sehyeok) — https://github.com/
 
 ---
 
+## Commercial Licensing & Collaboration
+
+For commercial licensing, **HawkEye Sentinel** (Crypto Exchange Edition) inquiries, or technical collaboration with enterprises and financial institutions:
+
+- **Email**: letgo2242@gmail.com
+- **GitHub**: https://github.com/AppGosu24
+
+---
+
 ## 한국어 요약
 
 **HawkEye Core** 는 이미 가지고 있는 로그와 설정 덤프를 **읽기만 해서** "사람이 낼 수 없는 속도"의
@@ -332,3 +341,4 @@ Required Notice: Copyright 2026 AppGosu24 (Park Sehyeok) — https://github.com/
   않습니다.
 - **라이선스**: PolyForm Noncommercial License 1.0.0 — 개인 학습·연구·평가·비영리 기관 사용은
   허용, **상업적 사용·재판매·유료/호스팅 서비스 제공은 별도 허가 필요**.
+- **상업 라이선스 · 협업 문의**: `letgo2242@gmail.com`
