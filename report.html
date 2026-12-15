@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'">
+<title>HawkEye 로그 분석 보고서 — 위험</title>
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b22; --panel-2:#1c2129; --line:#2d333b;
+  --text:#e6edf3; --muted:#8b949e;
+  --safe:#2ea043; --caution:#d29922; --danger:#f85149;
+  --accent:#58a6ff;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; padding:32px 20px 56px; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",
+    "Apple SD Gothic Neo","Noto Sans KR",Roboto,sans-serif;
+  line-height:1.55; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1000px;margin:0 auto;}
+header.top{display:flex;justify-content:space-between;align-items:flex-start;
+  gap:16px;flex-wrap:wrap;margin-bottom:22px;}
+.brand{font-size:22px;font-weight:700;letter-spacing:-.2px;}
+.brand span{color:var(--accent);}
+.meta{color:var(--muted);font-size:13px;text-align:right;word-break:break-all;}
+.meta b{color:var(--text);font-weight:600;}
+.hero{background:linear-gradient(180deg,var(--panel),var(--panel-2));
+  border:1px solid var(--line);border-radius:16px;padding:26px 26px 22px;
+  display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;}
+@media(max-width:680px){.hero{grid-template-columns:1fr;}}
+.verdict{display:flex;flex-direction:column;align-items:center;gap:6px;
+  min-width:170px;}
+.badge{font-size:34px;font-weight:800;padding:14px 30px;border-radius:14px;
+  letter-spacing:1px;border:2px solid;}
+.badge.safe{color:var(--safe);border-color:var(--safe);background:rgba(46,160,67,.12);}
+.badge.caution{color:var(--caution);border-color:var(--caution);background:rgba(210,153,34,.12);}
+.badge.danger{color:var(--danger);border-color:var(--danger);background:rgba(248,81,73,.12);}
+.score{font-size:13px;color:var(--muted);}
+.score b{font-size:22px;color:var(--text);}
+.gauge{height:10px;border-radius:6px;background:#21262d;overflow:hidden;margin-top:14px;}
+.gauge > i{display:block;height:100%;border-radius:6px;}
+.gauge.safe > i{background:var(--safe);}
+.gauge.caution > i{background:var(--caution);}
+.gauge.danger > i{background:var(--danger);}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);
+  margin-top:6px;}
+h2{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:.04em;
+  text-transform:uppercase;margin:34px 0 12px;}
+.lead{font-size:15px;margin:0 0 10px;}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:16px 18px;margin-bottom:12px;border-left:4px solid var(--line);}
+.card.danger{border-left-color:var(--danger);}
+.card.caution{border-left-color:var(--caution);}
+.card.info{border-left-color:var(--accent);}
+.card-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-bottom:6px;}
+.chip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;}
+.chip.danger{background:rgba(248,81,73,.16);color:var(--danger);}
+.chip.caution{background:rgba(210,153,34,.16);color:var(--caution);}
+.chip.info{background:rgba(88,166,255,.16);color:var(--accent);}
+.rule{font-weight:700;font-size:15px;}
+.facts{color:var(--muted);font-size:12px;margin-left:auto;}
+.reason{margin:2px 0 0;font-size:14.5px;}
+details{margin-top:10px;}
+summary{cursor:pointer;color:var(--muted);font-size:12.5px;}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;overflow-x:auto;font-size:12px;color:#c9d1d9;margin:8px 0 0;
+  white-space:pre-wrap;word-break:break-all;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:12px 14px;}
+.stat .k{font-size:12px;color:var(--muted);}
+.stat .v{font-size:20px;font-weight:700;margin-top:2px;}
+.bars{display:flex;align-items:flex-end;gap:2px;height:110px;padding:10px;
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;}
+.bars .bar{flex:1;min-width:2px;background:var(--accent);border-radius:2px 2px 0 0;
+  opacity:.75;}
+.bars .bar.hot{background:var(--danger);opacity:1;}
+.axis{display:flex;justify-content:space-between;font-size:11px;
+  color:var(--muted);margin-top:6px;}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:12px;
+  padding:22px;color:var(--muted);font-size:14px;}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);
+  color:var(--muted);font-size:12px;}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;
+  padding:2px 9px;margin-right:6px;font-size:11px;color:var(--muted);}
+.canary-alert{background:rgba(248,81,73,.12);border:2px solid var(--danger);
+  border-radius:12px;padding:16px 20px;margin:22px 0 4px;}
+.canary-title{font-size:17px;font-weight:800;color:#ff9b94;}
+.canary-body{margin-top:6px;font-size:13.5px;color:var(--text);}
+.canary-facts{margin-top:8px;font-size:12px;color:var(--muted);word-break:break-all;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="brand">🛡️ Hawk<span>Eye</span> 로그 분석 보고서</div>
+      <div class="meta">ARTEX 대응 방어 전용 · 읽기 전용 로그 분석</div>
+    </div>
+    <div class="meta">
+      <b>대상</b> samples/attack_spray.log<br>
+      <b>생성</b> 2026-12-14 19:20:06<br>
+      <b>분석 구간</b> 2026-12-14 02:08:03 ~ 2026-12-14 02:14:29
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="verdict">
+      <div class="badge danger">위험</div>
+      <div class="score">위험도 <b>100</b> / 100</div>
+    </div>
+    <div>
+      <p class="lead">203.0.113.77에서 로그인 실패 24건이 23.0초 동안 평균 1.0초 간격으로 반복됐습니다 (계정 12개). 사람이 낼 수 없는 기계 속도의 무차별 대입·패스워드 스프레이입니다.</p>
+      <div class="gauge danger"><i style="width:100%"></i></div><div class="scale"><span>0 안전</span><span>30 주의</span><span>70 위험</span><span>100</span></div>
+    </div>
+  </section>
+
+  <h2>탐지 근거 (3건)</h2>
+  
+  <div class="card danger"><div class="card-head"><span class="chip danger">위험</span><span class="rule">기계 속도 로그인</span><span class="facts">24건 · 203.0.113.77 · 2026-12-14 02:14:03</span></div><p class="reason">203.0.113.77에서 로그인 실패 24건이 23.0초 동안 평균 1.0초 간격으로 반복됐습니다 (계정 12개). 사람이 낼 수 없는 기계 속도의 무차별 대입·패스워드 스프레이입니다.</p><details><summary>원본 로그 근거 보기 (5줄)</summary><pre>{&quot;timestamp&quot;: &quot;2026-12-14T02:14:03+09:00&quot;, &quot;event&quot;: &quot;login_failed&quot;, &quot;service&quot;: &quot;sshd&quot;, &quot;src_ip&quot;: &quot;203.0.113.77&quot;, &quot;user&quot;: &quot;root&quot;, &quot;message&quot;: &quot;Failed password for root from 203.0.113.77 port 40000 ssh2&quot;}
+{&quot;timestamp&quot;: &quot;2026-12-14T02:14:04+09:00&quot;, &quot;event&quot;: &quot;login_failed&quot;, &quot;service&quot;: &quot;sshd&quot;, &quot;src_ip&quot;: &quot;203.0.113.77&quot;, &quot;user&quot;: &quot;admin&quot;, &quot;message&quot;: &quot;Failed password for admin from 203.0.113.77 port 40001 ssh2&quot;}
+{&quot;timestamp&quot;: &quot;2026-12-14T02:14:05+09:00&quot;, &quot;event&quot;: &quot;login_failed&quot;, &quot;service&quot;: &quot;sshd&quot;, &quot;src_ip&quot;: &quot;203.0.113.77&quot;, &quot;user&quot;: &quot;oracle&quot;, &quot;message&quot;: &quot;Failed password for oracle from 203.0.113.77 port 40002 ssh2&quot;}
+{&quot;timestamp&quot;: &quot;2026-12-14T02:14:06+09:00&quot;, &quot;event&quot;: &quot;login_failed&quot;, &quot;service&quot;: &quot;sshd&quot;, &quot;src_ip&quot;: &quot;203.0.113.77&quot;, &quot;user&quot;: &quot;test&quot;, &quot;message&quot;: &quot;Failed password for test from 203.0.113.77 port 40003 ssh2&quot;}
+{&quot;timestamp&quot;: &quot;2026-12-14T02:14:07+09:00&quot;, &quot;event&quot;: &quot;login_failed&quot;, &quot;service&quot;: &quot;sshd&quot;, &quot;src_ip&quot;: &quot;203.0.113.77&quot;, &quot;user&quot;: &quot;ubuntu&quot;, &quot;message&quot;: &quot;Failed password for ubuntu from 203.0.113.77 port 40004 ssh2&quot;}</pre></details></div><div class="card caution"><div class="card-head"><span class="chip caution">주의</span><span class="rule">로그인 성공(침해 의심)</span><span class="facts">1건 · 203.0.113.77 · 2026-12-14 02:14:27</span></div><p class="reason">무차별 대입이 있은 직후 같은 출발지(203.0.113.77)에서 &#x27;deploy&#x27; 계정 로그인에 성공했습니다 — 계정이 실제로 뚫렸을 가능성이 있으니 즉시 비밀번호 변경과 세션 점검이 필요합니다.</p><details><summary>원본 로그 근거 보기 (1줄)</summary><pre>{&quot;timestamp&quot;: &quot;2026-12-14T02:14:27+09:00&quot;, &quot;event&quot;: &quot;login_success&quot;, &quot;service&quot;: &quot;sshd&quot;, &quot;src_ip&quot;: &quot;203.0.113.77&quot;, &quot;user&quot;: &quot;deploy&quot;, &quot;message&quot;: &quot;Accepted password for deploy from 203.0.113.77 port 40024 ssh2&quot;}</pre></details></div><div class="card info"><div class="card-head"><span class="chip info">정보</span><span class="rule">패스워드 스프레이</span><span class="facts">12건 · 203.0.113.77 · 2026-12-14 02:14:03</span></div><p class="reason">같은 시간대에 서로 다른 계정 12개로 로그인을 시도했습니다 — 한 계정이 아닌 전체 계정을 노리는 패스워드 스프레이 패턴입니다.</p><details><summary>원본 로그 근거 보기 (5줄)</summary><pre>{&quot;timestamp&quot;: &quot;2026-12-14T02:14:03+09:00&quot;, &quot;event&quot;: &quot;login_failed&quot;, &quot;service&quot;: &quot;sshd&quot;, &quot;src_ip&quot;: &quot;203.0.113.77&quot;, &quot;user&quot;: &quot;root&quot;, &quot;message&quot;: &quot;Failed password for root from 203.0.113.77 port 40000 ssh2&quot;}
+{&quot;timestamp&quot;: &quot;2026-12-14T02:14:04+09:00&quot;, &quot;event&quot;: &quot;login_failed&quot;, &quot;service&quot;: &quot;sshd&quot;, &quot;src_ip&quot;: &quot;203.0.113.77&quot;, &quot;user&quot;: &quot;admin&quot;, &quot;message&quot;: &quot;Failed password for admin from 203.0.113.77 port 40001 ssh2&quot;}
+{&quot;timestamp&quot;: &quot;2026-12-14T02:14:05+09:00&quot;, &quot;event&quot;: &quot;login_failed&quot;, &quot;service&quot;: &quot;sshd&quot;, &quot;src_ip&quot;: &quot;203.0.113.77&quot;, &quot;user&quot;: &quot;oracle&quot;, &quot;message&quot;: &quot;Failed password for oracle from 203.0.113.77 port 40002 ssh2&quot;}
+{&quot;timestamp&quot;: &quot;2026-12-14T02:14:06+09:00&quot;, &quot;event&quot;: &quot;login_failed&quot;, &quot;service&quot;: &quot;sshd&quot;, &quot;src_ip&quot;: &quot;203.0.113.77&quot;, &quot;user&quot;: &quot;test&quot;, &quot;message&quot;: &quot;Failed password for test from 203.0.113.77 port 40003 ssh2&quot;}
+{&quot;timestamp&quot;: &quot;2026-12-14T02:14:07+09:00&quot;, &quot;event&quot;: &quot;login_failed&quot;, &quot;service&quot;: &quot;sshd&quot;, &quot;src_ip&quot;: &quot;203.0.113.77&quot;, &quot;user&quot;: &quot;ubuntu&quot;, &quot;message&quot;: &quot;Failed password for ubuntu from 203.0.113.77 port 40004 ssh2&quot;}</pre></details></div>
+
+  <h2>차단 권고 (수동 승인 대기 2건)</h2><div class="empty" style="margin-bottom:12px">아래 명령은 복사용 미리보기입니다. HawkEye는 어떤 명령도 실행하지 않으며, 승인·거절은 로컬 대시보드에서 기록합니다.</div><div class="card danger"><div class="card-head"><span class="chip danger">위험</span><span class="rule">203.0.113.77 출발지 차단</span><span class="facts">출발지 IP 차단 · 203.0.113.77 · 대기중</span></div><p class="reason">203.0.113.77에서 로그인 실패 24건이 23.0초 동안 평균 1.0초 간격으로 반복됐습니다 (계정 12개). 사람이 낼 수 없는 기계 속도의 무차별 대입·패스워드 스프레이입니다. 이 출발지에서 들어오는 연결을 방화벽에서 막으세요. 문서·예제용 대역(TEST-NET) 주소입니다 — 실제 운영 로그라면 대역을 다시 확인하세요.</p><div style="margin-top:4px"><span class="tag">문서용 대역 IP</span></div><details><summary>복사용 명령 보기 (3개)</summary><pre>UFW: ufw deny from 203.0.113.77
+iptables: iptables -A INPUT -s 203.0.113.77 -j DROP
+Nginx: deny 203.0.113.77;</pre></details></div><div class="card caution"><div class="card-head"><span class="chip caution">주의</span><span class="rule">계정 &#x27;deploy&#x27; 임시 잠금</span><span class="facts">계정·세션 잠금 · deploy · 대기중</span></div><p class="reason">무차별 대입 직후 &#x27;deploy&#x27; 로그인에 성공했습니다. 비밀번호를 교체하는 동안 이 계정을 잠그고 열린 세션을 끊으세요.</p><div style="margin-top:4px"></div><details><summary>복사용 명령 보기 (3개)</summary><pre>계정 잠금: passwd -l deploy
+열린 세션 종료: pkill -KILL -u deploy
+잠금 해제(확인 후): passwd -u deploy</pre></details></div>
+
+  <h2>시간대별 이벤트</h2><div class="bars"><div class="bar" style="height:12.5%" title="1건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:12.5%" title="1건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:1.5%" title="0건"></div><div class="bar" style="height:25.0%" title="2건"></div><div class="bar hot" style="height:100.0%" title="8건"></div><div class="bar hot" style="height:100.0%" title="8건"></div><div class="bar hot" style="height:100.0%" title="8건"></div></div><div class="axis"><span>2026-12-14 02:08:03</span><span>2026-12-14 02:14:29</span></div>
+
+  <h2>분석 통계</h2>
+  <div class="grid"><div class="stat"><div class="k">분석 줄 수</div><div class="v">28</div></div><div class="stat"><div class="k">해석된 이벤트</div><div class="v">28</div></div><div class="stat"><div class="k">로그인 실패</div><div class="v">24</div></div><div class="stat"><div class="k">웹 요청</div><div class="v">3</div></div><div class="stat"><div class="k">출발지 IP</div><div class="v">1</div></div><div class="stat"><div class="k">계정 수</div><div class="v">13</div></div><div class="stat"><div class="k">최다 출발지</div><div class="v">203.0.113.77</div></div><div class="stat"><div class="k">해석 실패 줄</div><div class="v">0</div></div></div>
+
+  <footer>
+    <span class="tag">방어 전용</span><span class="tag">읽기 전용</span>
+    <span class="tag">로컬 분석</span><span class="tag">외부 전송 없음</span>
+    <div style="margin-top:8px">
+      이 보고서는 로컬 파일만 읽어 만들었습니다. 네트워크 요청, 스캔, 역추적 기능은 없습니다.
+      판정 기준: 점수 30 이상 주의, 70 이상 위험.
+    </div>
+  </footer>
+</div>
+</body>
+</html>
