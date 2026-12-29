@@ -201,10 +201,13 @@ curl -s -X POST http://127.0.0.1:8080/api/analyze \
 
 ## Detection rules (Sigma / YARA)
 
-The bundled set is 7 rules — Sigma 3, YARA 4 — implemented by a pure-Python parser and evaluator
+The bundled set is 12 rules — Sigma 8, YARA 4 — implemented by a pure-Python parser and evaluator
 (`hawkeye/rules.py`), so no external engine is required:
 
-- Sigma: ARTEX automated-agent activity, credential access / dump commands, web RCE & command-injection probes
+- Sigma: ARTEX automated-agent activity, credential access / dump commands, web RCE & command-injection probes,
+  Movable Type exploit (CVE-2026-125615 · CVE-2026-139968), SonicWall SMA 1000 REST API bypass (CVE-2026-152654),
+  Rocket TE Web Edition WebSocket TCP relay (CVE-2026-155261), ServiceNow AI Platform unsafe reflection (CVE-2026-138442),
+  and exposed diagnostic API paths (`/actuator`, `/swagger`)
 - YARA: prompt-injection payload, jailbreak roleplay payload, web shell / reverse shell, encoded binary payload
 
 Use `--rules <path>` for your own files or directories, or paste rule text in the dashboard. Broken
@@ -324,7 +327,7 @@ For commercial licensing, **HawkEye Sentinel** (Crypto Exchange Edition) inquiri
 알려 주는 방어 전용 도구입니다.
 
 - **다섯 겹 방어**: ① 기계 속도 행동 이상 탐지(로그인 폭주·스프레이·경로 열거·유출) ② Sigma/YARA
-  시그니처 룰(기본 7개, 직접 작성 가능) ③ 노출면·피싱 메일 점검(포트 덤프, `.env`·설정 파일, `.eml`)
+  시그니처 룰(기본 12개, 직접 작성 가능) ③ 노출면·피싱 메일 점검(포트 덤프, `.env`·설정 파일, `.eml`)
   ④ 허니팟·카나리 미끼(미끼가 로그에 나타나면 위험 100/100) ⑤ **사람이 승인하는** 차단 권고
   (티켓·감사 로그·읽기용 스크립트·Slack/Discord/메일 본문)
 - **안전 원칙**: 보호 대상은 읽기 전용, 외부 서버 스캔·공격 없음, 차단·잠금은 자동 실행하지 않고

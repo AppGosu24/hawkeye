@@ -1,0 +1,36 @@
+# 2026-12-29 HawkEye 매일 보안 업그레이드
+# 근거: KISA 보호나라 2026-12-24 연말연시 보안공지
+# - 진단·개발용 API 경로(/actuator, /swagger) 외부 접근 여부 점검 권고
+# 출처: https://krcert.or.kr/kr/bbs/view.do?bbsId=B0000133&categoryCode=&menuNo=205020&nttId=73345&pageIndex=1&searchCnd=&searchWrd=
+# 모의 로그로만 검증한다. 실제 서버를 스캔하거나 공격하지 않는다.
+title: 진단·개발용 API 경로 외부 노출 (/actuator · /swagger)
+id: hk-sigma-0008
+status: experimental
+description: >-
+  KISA 보호나라 2026-12-24 연말연시 보안공지가 점검을 권고한 Spring Actuator(/actuator)와
+  Swagger(/swagger) 같은 진단·개발용 API 경로가 외부 요청에 실제로 응답(2xx·3xx)한
+  흔적을 찾습니다. 404·403 처럼 막힌 열거 시도는 기존 경로 열거 탐지에 맡기고, 값이
+  돌아온 '열려 있는 노출'만 가볍게 잡습니다.
+author: HawkEye
+level: medium
+tags:
+  - attack.discovery
+  - attack.t1087
+logsource:
+  category: webserver
+detection:
+  selection_diag_path:
+    path|contains:
+      - '/actuator'
+      - '/swagger'
+      - '/v3/api-docs'
+      - '/swagger-ui'
+      - '/api-docs'
+      - '/openapi.json'
+  selection_exposed_status:
+    status: [200, 201, 202, 204, 206, 301, 302, 303, 307, 308]
+  condition: selection_diag_path and selection_exposed_status
+falsepositives:
+  - 개발·스테이징 환경에서 API 문서를 일부러 공개한 경우 (운영 환경에서는 127.0.0.1·사내망으로 제한 권고)
+references:
+  - https://krcert.or.kr/kr/bbs/view.do?bbsId=B0000133&categoryCode=&menuNo=205020&nttId=73345&pageIndex=1&searchCnd=&searchWrd=

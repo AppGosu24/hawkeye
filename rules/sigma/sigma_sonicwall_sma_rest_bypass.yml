@@ -1,0 +1,50 @@
+# 2026-12-29 HawkEye 매일 보안 업그레이드
+# 근거: CISA KEV 2026-12-28 — CVE-2026-152654
+# - SonicWall SMA 1000 관리 콘솔 REST API 인증 우회 (CVSS 9.8, KEV 2026-12-28)
+# 출처: https://cveguru.com/news/9480
+#       https://www.cisa.gov/news-events/alerts/2026/12/23/cisa-adds-four-known-exploited-vulnerabilities-catalog
+# 모의 로그로만 검증한다. 실제 서버를 스캔하거나 공격하지 않는다.
+title: SonicWall SMA 1000 관리 콘솔 REST API 인증 우회 시도 (CVE-2026-152654)
+id: hk-sigma-0005
+status: experimental
+description: >-
+  SonicWall SMA 1000 관리 콘솔의 REST API 인증 우회(CVE-2026-152654, CVSS 9.8)를 노린
+  요청을 찾습니다. SMA 관리 REST API 경로에 비인증 조회·설정 변경(사용자·권한·정책·백업·
+  재시작 등)이 이어지면 탐지합니다. 2026-12-28 CISA KEV 에 실제 악용이 등재됐습니다.
+author: HawkEye
+level: critical
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - cve.2026-152654
+logsource:
+  category: webserver
+detection:
+  selection_sma_api:
+    path|contains:
+      - '/api/sma/'
+      - '/api/sma1000/'
+      - '/api/v1/sma/'
+      - '/api/rest/sma/'
+      - '/sma/api/'
+  selection_admin_operation:
+    - method: ['POST', 'PUT', 'PATCH', 'DELETE']
+    - path|contains:
+        - '/config'
+        - '/users'
+        - '/user/'
+        - '/access'
+        - '/policy'
+        - '/system'
+        - '/session'
+        - '/login'
+        - '/auth'
+        - '/backup'
+        - '/restart'
+        - '/firmware'
+  condition: selection_sma_api and selection_admin_operation
+falsepositives:
+  - 관리자가 실제로 SMA 1000 관리 콘솔에서 설정을 바꾸는 정상 요청 (관리 IP 대역 화이트리스트로 구분)
+references:
+  - https://cveguru.com/news/9480
+  - https://www.cisa.gov/news-events/alerts/2026/12/23/cisa-adds-four-known-exploited-vulnerabilities-catalog
