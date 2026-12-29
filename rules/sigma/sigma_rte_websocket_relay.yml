@@ -1,0 +1,54 @@
+# 2026-12-29 HawkEye 매일 보안 업그레이드
+# 근거: CISA KEV 2026-12-28 — CVE-2026-155261
+# - Rocket Terminal Emulator Web Edition 비인증 WebSocket TCP 릴레이 (CVSS 7.2, KEV 2026-12-28)
+# 출처: https://cveguru.com/news/9480
+#       https://www.cisa.gov/news-events/alerts/2026/12/23/cisa-adds-four-known-exploited-vulnerabilities-catalog
+# 모의 로그로만 검증한다. 실제 서버를 스캔하거나 공격하지 않는다.
+title: Rocket TE Web Edition 비인증 WebSocket TCP 릴레이 시도 (CVE-2026-155261)
+id: hk-sigma-0006
+status: experimental
+description: >-
+  Rocket Terminal Emulator Web Edition 의 비인증 WebSocket TCP 릴레이(CVE-2026-155261,
+  CVSS 7.2)를 노린 연결을 찾습니다. Web Edition 웹소켓 경로에 대상 호스트·포트 지정
+  파라미터나 WebSocket 업그레이드 요청이 결합되면 탐지합니다. 2026-12-28 CISA KEV 에
+  실제 악용이 등재됐습니다.
+author: HawkEye
+level: high
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - cve.2026-155261
+logsource:
+  category: webserver
+detection:
+  selection_rte_endpoint:
+    path|contains:
+      - '/rte/ws'
+      - '/rte/'
+      - '/webterminal'
+      - '/web-terminal'
+      - '/terminal/ws'
+      - '/websocket/terminal'
+      - '/ws/terminal'
+  selection_generic_ws:
+    path|contains:
+      - '/websocket'
+      - '/ws/'
+  selection_relay_target:
+    path|contains:
+      - 'host='
+      - 'port='
+      - 'target='
+      - 'tcp='
+      - 'connect='
+      - 'relay='
+  selection_ws_upgrade:
+    message|contains|all:
+      - 'upgrade'
+      - 'websocket'
+  condition: (selection_rte_endpoint and (selection_relay_target or selection_ws_upgrade)) or (selection_generic_ws and selection_relay_target)
+falsepositives:
+  - 정상 사용자가 Web Edition 터미널을 열면서 WebSocket 업그레이드를 하는 경우 (업무 시간·인증 세션과 함께 확인)
+references:
+  - https://cveguru.com/news/9480
+  - https://www.cisa.gov/news-events/alerts/2026/12/23/cisa-adds-four-known-exploited-vulnerabilities-catalog

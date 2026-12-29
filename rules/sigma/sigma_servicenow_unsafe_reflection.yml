@@ -1,0 +1,52 @@
+# 2026-12-29 HawkEye 매일 보안 업그레이드
+# 근거: CISA KEV 2026-12-22 — CVE-2026-138442
+# - ServiceNow AI Platform unsafe reflection 샌드박스 우회 (CVSS 10.0, KEV 2026-12-22)
+# 출처: https://nvd.nist.gov/vuln/detail/CVE-2026-138442
+#       https://www.cisa.gov/news-events/alerts/2026/12/23/cisa-adds-four-known-exploited-vulnerabilities-catalog
+# 모의 로그로만 검증한다. 실제 서버를 스캔하거나 공격하지 않는다.
+title: ServiceNow AI Platform unsafe reflection 샌드박스 우회 시도 (CVE-2026-138442)
+id: hk-sigma-0007
+status: experimental
+description: >-
+  ServiceNow AI Platform 의 unsafe reflection 샌드박스 우회(CVE-2026-138442, CVSS 10.0)를
+  노린 요청을 찾습니다. ServiceNow API·스크립트 경로에 클래스 반사(forName·getClass),
+  런타임 실행(getRuntime().exec·ProcessBuilder), 자바스크립트 프로토타입·eval 구문이
+  함께 나타나면 탐지합니다. 2026-12-22 CISA KEV 에 실제 악용이 등재됐습니다.
+author: HawkEye
+level: critical
+tags:
+  - attack.execution
+  - attack.t1059
+  - cve.2026-138442
+logsource:
+  category: webserver
+detection:
+  selection_snow_context:
+    message|contains:
+      - '/api/now/'
+      - '/sys_script'
+      - '/sys_ui_script'
+      - '/navpage.do'
+      - '/glide/'
+      - 'service-now.com'
+      - 'servicenow'
+  selection_reflection:
+    message|contains:
+      - 'forName('
+      - 'getClass('
+      - 'getRuntime().exec'
+      - 'ProcessBuilder'
+      - 'ClassLoader'
+      - 'Java.type'
+      - 'Packages.'
+      - '__proto__'
+      - 'constructor.constructor'
+      - 'eval('
+      - 'getDeclaredMethod'
+      - 'invoke('
+  condition: selection_snow_context and selection_reflection
+falsepositives:
+  - ServiceNow 개발자가 정상적인 서버 스크립트를 수정·디버그하는 경우 (관리자 계정·변경 티켓과 함께 확인)
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-138442
+  - https://www.cisa.gov/news-events/alerts/2026/12/23/cisa-adds-four-known-exploited-vulnerabilities-catalog
