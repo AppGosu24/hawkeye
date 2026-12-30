@@ -1,0 +1,74 @@
+# 2026-12-30 HawkEye 매일 보안 업그레이드
+# 근거: CVE-2026-161211 — Nu.Validator (vnu HTML Checker) schema·preset 처리 원격 코드 실행
+#   CVSS 9.8 · CISA KEV 2026-12-29 등재 · W3C 서비스 침해에 실제 악용된 것으로 보고
+# 출처: https://www.cisa.gov/news-events/alerts/2026/12/29/cisa-adds-four-known-exploited-vulnerabilities-catalog
+#       https://github.com/advisories/GHSA-H42G-X9F9-RGVR
+#       https://nvd.nist.gov/vuln/detail/cve-2026-161211
+# 모의 로그로만 검증한다. 실제 서버를 스캔하거나 공격하지 않는다.
+title: Nu.Validator 스키마·프리셋 파라미터 원격 코드 실행 시도 (CVE-2026-161211)
+id: hk-sigma-0009
+status: experimental
+description: >-
+  Nu.Validator(vnu HTML Checker)의 schema= · preset= 파라미터가 외부·위험 스킴(http·https·data·file,
+  URL 인코딩 포함)을 가리키거나, Runtime.exec · unparsed-text 같은 악성 Schematron/XPath 실행 구문이
+  함께 들어온 요청을 찾습니다. CVE-2026-161211(CVSS 9.8)은 2026-12-29 CISA KEV 에 실제 악용이
+  확인되어 등재됐습니다. 정상 내장 프리셋(preset=html5 등)만 쓰는 요청은 잡지 않습니다.
+author: HawkEye
+level: critical
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - cve.2026-161211
+logsource:
+  category: webserver
+detection:
+  selection_param:
+    message|contains:
+      - 'schema='
+      - 'preset='
+      - 'schema%3d'
+      - 'preset%3d'
+  selection_risky_scheme:
+    message|contains:
+      - 'schema=http://'
+      - 'schema=https://'
+      - 'schema=data:'
+      - 'schema=file://'
+      - 'schema=http%3a'
+      - 'schema=https%3a'
+      - 'schema=data%3a'
+      - 'schema=file%3a'
+      - 'schema%3dhttp'
+      - 'schema%3dhttps'
+      - 'schema%3ddata'
+      - 'schema%3dfile'
+      - 'preset=http://'
+      - 'preset=https://'
+      - 'preset=data:'
+      - 'preset=file://'
+      - 'preset=http%3a'
+      - 'preset=https%3a'
+      - 'preset=data%3a'
+      - 'preset=file%3a'
+      - 'preset%3dhttp'
+      - 'preset%3dhttps'
+      - 'preset%3ddata'
+      - 'preset%3dfile'
+  selection_exec:
+    message|contains:
+      - 'runtime.exec'
+      - 'runtime.getruntime'
+      - 'java.lang.runtime'
+      - 'unparsed-text'
+      - 'unparsed_text'
+      - 'document('
+      - 'system.exit'
+      - 'processbuilder'
+  condition: selection_param and (selection_risky_scheme or selection_exec)
+falsepositives:
+  - 개발·검증 환경에서 신뢰하는 내부 서버의 스키마를 http 로 직접 지정하는 경우 (스키마 URL 을 허용 목록으로 제한 권고)
+  - 보안 점검 도구가 자사 vnu 서비스의 파라미터 처리를 진단하는 경우
+references:
+  - https://www.cisa.gov/news-events/alerts/2026/12/29/cisa-adds-four-known-exploited-vulnerabilities-catalog
+  - https://github.com/advisories/GHSA-H42G-X9F9-RGVR
+  - https://nvd.nist.gov/vuln/detail/cve-2026-161211

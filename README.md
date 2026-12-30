@@ -201,14 +201,21 @@ curl -s -X POST http://127.0.0.1:8080/api/analyze \
 
 ## Detection rules (Sigma / YARA)
 
-The bundled set is 12 rules — Sigma 8, YARA 4 — implemented by a pure-Python parser and evaluator
+The bundled set is 15 rules — Sigma 11, YARA 4 — implemented by a pure-Python parser and evaluator
 (`hawkeye/rules.py`), so no external engine is required:
 
 - Sigma: ARTEX automated-agent activity, credential access / dump commands, web RCE & command-injection probes,
   Movable Type exploit (CVE-2026-125615 · CVE-2026-139968), SonicWall SMA 1000 REST API bypass (CVE-2026-152654),
   Rocket TE Web Edition WebSocket TCP relay (CVE-2026-155261), ServiceNow AI Platform unsafe reflection (CVE-2026-138442),
-  and exposed diagnostic API paths (`/actuator`, `/swagger`)
+  exposed diagnostic API paths (`/actuator`, `/swagger`), Nu.Validator schema/preset RCE (CVE-2026-161211),
+  GLPI file deletion / session-log exposure / GenericObject PHP injection (CVE-2020-15175 · CVE-2026-52728),
+  and MongoDB Ops Manager password-reset twin-character abuse (CVE-2026-155101)
 - YARA: prompt-injection payload, jailbreak roleplay payload, web shell / reverse shell, encoded binary payload
+
+Latest update (2026-12-30): three Sigma rules added from the 2026-12-29 CISA KEV additions and the KISA
+advisory — Nu.Validator schema/preset RCE, GLPI file deletion / session-log exposure / GenericObject PHP
+injection, and MongoDB Ops Manager password-reset twin-character abuse. They are validated against mock
+logs only; no live server or blocking was tested.
 
 Use `--rules <path>` for your own files or directories, or paste rule text in the dashboard. Broken
 rules are reported and skipped; analysis continues.
@@ -239,7 +246,7 @@ can look at the output in a browser without starting the server. `tools/` regene
 python3 -m unittest discover -s tests -v
 ```
 
-**476 tests, all passing** in this repository. They cover the parser and detectors, the scoring and
+**496 tests, all passing** in this repository. They cover the parser and detectors, the scoring and
 evidence text, the rule engine, exposure and phishing analysis, canaries and the local trap, the
 mitigation queue and audit trail, the dashboard API and rendering, and — as a constraint check — that
 no module contains network-client or shell-execution code. No test needs the network.
@@ -264,7 +271,7 @@ hawkeye/
   models.py, ioc.py      shared data model and IOC tables
 rules/sigma, rules/yara  bundled rules
 samples/                 sample logs and inputs
-tests/                   unittest suite (476 tests)
+tests/                   unittest suite (496 tests)
 tools/                   sample and snapshot generators
 dashboard.html           pre-rendered dashboard snapshot
 report.html              pre-rendered report snapshot
@@ -327,7 +334,7 @@ For commercial licensing, **HawkEye Sentinel** (Crypto Exchange Edition) inquiri
 알려 주는 방어 전용 도구입니다.
 
 - **다섯 겹 방어**: ① 기계 속도 행동 이상 탐지(로그인 폭주·스프레이·경로 열거·유출) ② Sigma/YARA
-  시그니처 룰(기본 12개, 직접 작성 가능) ③ 노출면·피싱 메일 점검(포트 덤프, `.env`·설정 파일, `.eml`)
+  시그니처 룰(기본 15개, 직접 작성 가능) ③ 노출면·피싱 메일 점검(포트 덤프, `.env`·설정 파일, `.eml`)
   ④ 허니팟·카나리 미끼(미끼가 로그에 나타나면 위험 100/100) ⑤ **사람이 승인하는** 차단 권고
   (티켓·감사 로그·읽기용 스크립트·Slack/Discord/메일 본문)
 - **안전 원칙**: 보호 대상은 읽기 전용, 외부 서버 스캔·공격 없음, 차단·잠금은 자동 실행하지 않고
@@ -338,7 +345,7 @@ For commercial licensing, **HawkEye Sentinel** (Crypto Exchange Edition) inquiri
 - **의존성 없음**: Python 3.11 이상 + 표준 라이브러리만. 설치 과정이 없습니다.
 - **빠른 실행**: `python3 main.py samples/attack_spray.log` → 판정·점수·근거 출력,
   `--html` 로 보고서, `--serve` 로 대시보드(`http://127.0.0.1:8080`).
-- **테스트**: `python3 -m unittest discover -s tests` → 476개 전부 통과. 네트워크·셸 실행 코드가
+- **테스트**: `python3 -m unittest discover -s tests` → 496개 전부 통과. 네트워크·셸 실행 코드가
   없다는 것도 테스트가 소스 검사로 확인합니다.
 - **거래소 전용 에디션(HawkEye Sentinel)** 은 **별도의 비공개·상용 에디션**이며 이 저장소에 포함되지
   않습니다.
