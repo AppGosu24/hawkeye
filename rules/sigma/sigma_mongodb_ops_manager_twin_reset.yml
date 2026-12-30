@@ -1,0 +1,64 @@
+# 2026-12-30 HawkEye 매일 보안 업그레이드
+# 근거: CVE-2026-155101 — MongoDB Ops Manager 비밀번호 재설정 유니코드 대소문자 폴딩 불일치 계정 탈취
+#   CVSS 9.8 · KISA 보호나라 2026-12-29 권고
+# 출처: https://nvd.nist.gov/vuln/detail/cve-2026-155101
+#       https://www.cve.org/CVERecord?id=CVE-2026-155101
+#       https://blog.ostorlab.co/mongodb-ops-manager-account-takeover-cve-2026-155101.html
+# 모의 로그로만 검증한다. 실제 서버를 스캔하거나 공격하지 않는다.
+title: MongoDB Ops Manager 비밀번호 재설정 유니코드 트윈 문자 악용 시도 (CVE-2026-155101)
+id: hk-sigma-0011
+status: experimental
+description: >-
+  MongoDB Ops Manager 의 비밀번호 재설정·계정 등록 처리에서 유니코드 대소문자 폴딩 불일치
+  (CVE-2026-155101, CVSS 9.8)를 악용해 다른 계정으로 재설정되는 것을 노린 흔적을 찾습니다.
+  점 없는 ı(U+0131) · 긴 ſ(U+017F) 트윈 문자(리터럴·URL 인코딩·\u 이스케이프 포함)가 재설정·등록
+  로그에 들어오거나 PASSWORD_RESET_USERNAME_MISMATCH 가 발생하면 탐지합니다. 2026-12-29 KISA
+  보호나라 권고에 포함됐습니다.
+author: HawkEye
+level: high
+tags:
+  - attack.initial_access
+  - attack.t1078
+  - cve.2026-155101
+logsource:
+  category: application
+detection:
+  selection_reset_context:
+    message|contains:
+      - 'password_reset'
+      - 'passwordreset'
+      - 'reset_password'
+      - 'resetpassword'
+      - 'password reset'
+      - 'reset password'
+      - '비밀번호 재설정'
+      - '비밀번호 초기화'
+      - 'account_create'
+      - 'create_account'
+      - 'account registration'
+      - 'signup'
+      - 'sign_up'
+      - '회원가입'
+      - '계정 등록'
+  selection_twin_char_unicode:
+    message|re: '(?-i:[\u0131\u017f])'
+  selection_twin_char_encoded:
+    message|contains:
+      - '%c4%b1'
+      - '%c5%bf'
+      - '\u0131'
+      - '\u017f'
+  selection_username_mismatch:
+    message|contains:
+      - 'PASSWORD_RESET_USERNAME_MISMATCH'
+      - 'password_reset_username_mismatch'
+  condition: >-
+    selection_reset_context and
+    (selection_twin_char_unicode or selection_twin_char_encoded or selection_username_mismatch)
+falsepositives:
+  - 튀르키예어 등 점 없는 ı(U+0131)를 정상적으로 쓰는 사용자 이름의 비밀번호 재설정
+  - 사용자 이름을 잘못 입력해 PASSWORD_RESET_USERNAME_MISMATCH 가 한두 번 발생하는 정상 오류
+references:
+  - https://nvd.nist.gov/vuln/detail/cve-2026-155101
+  - https://www.cve.org/CVERecord?id=CVE-2026-155101
+  - https://blog.ostorlab.co/mongodb-ops-manager-account-takeover-cve-2026-155101.html
