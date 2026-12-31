@@ -1,0 +1,84 @@
+# 2026-12-31 HawkEye 매일 보안 업그레이드
+# 근거: CISA KEV 2026-12-30 추가 — CVE-2026-149566
+#   Broadcom VMware vCenter sendmail 작업 흐름 OS 명령 주입 (CVSS 7.2, VMSA-2026-0012.1)
+#   vCenter 9.1.2.0100 / 8.0 U3n 에서 수정, 9.0.x·8.0 이하·Cloud Foundation 5.x 영향
+# 출처: https://www.cisa.gov/news-events/alerts/2026/12/30/cisa-adds-eight-known-exploited-vulnerabilities-catalog
+#       https://www.cve.org/CVERecord?id=CVE-2026-149566
+#       https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937
+# 모의 로그로만 검증한다. 실제 서버를 스캔하거나 공격하지 않는다.
+title: VMware vCenter sendmail 작업 흐름 OS 명령 주입 시도 (CVE-2026-149566)
+id: hk-sigma-0014
+status: experimental
+description: >-
+  VMware vCenter 의 sendmail(메일 발송·테스트 메일) 작업 흐름에서 OS 명령 주입(CVE-2026-149566,
+  CVSS 7.2)을 노린 요청을 찾습니다. vCenter·vSphere·vAMI 경로에서 sendmail 관련 요청에 셸 명령
+  구분자(; | && $() 백틱)나 원격 다운로드·실행 구문이 함께 들어오면 탐지합니다. 관리자 권한이 있는
+  공격자가 네트워크로 vCenter 에 접근해 임의 명령을 실행할 수 있는 취약점으로, 2026-12-30
+  CISA KEV 에 실제 악용이 확인되어 등재됐습니다.
+author: HawkEye
+level: high
+tags:
+  - attack.execution
+  - attack.t1059
+  - cve.2026-149566
+logsource:
+  category: webserver
+detection:
+  selection_vcenter_context:
+    message|contains:
+      - 'vcenter'
+      - 'vsphere'
+      - 'vami'
+      - 'vcsa'
+      - 'vmware'
+  selection_sendmail:
+    message|contains:
+      - 'sendmail'
+      - 'send-mail'
+      - 'send_mail'
+      - 'testmail'
+      - 'test-mail'
+      - 'test_mail'
+      - 'mail/test'
+      - 'mail/send'
+      - 'mail.send'
+      - 'smtp'
+  selection_injection:
+    message|contains:
+      - ';id'
+      - ';cat'
+      - ';whoami'
+      - ';ls'
+      - ';sh '
+      - ';bash'
+      - ';wget'
+      - ';curl'
+      - '|id'
+      - '|cat'
+      - '|whoami'
+      - '|ls'
+      - '|sh'
+      - '|wget'
+      - '|curl'
+      - '&&'
+      - '$(id)'
+      - '$(whoami)'
+      - '$(cat'
+      - '`id`'
+      - '`whoami`'
+      - '%3b'
+      - '%7c'
+      - '%0a'
+      - '%24%28'
+      - '/bin/sh'
+      - '/bin/bash'
+      - ' -be '
+      - '--exec'
+  condition: selection_vcenter_context and selection_sendmail and selection_injection
+falsepositives:
+  - 관리자가 vCenter 알림 메일 설정을 점검하며 테스트 메일을 보내는 정상 요청 (명령 구분자가 없는 경우 잡지 않음)
+  - 메일 제목·본문에 세미콜론이나 & 기호가 들어간 정상 발송 요청 (관리자 계정·허용 IP 로 구분)
+references:
+  - https://www.cisa.gov/news-events/alerts/2026/12/30/cisa-adds-eight-known-exploited-vulnerabilities-catalog
+  - https://www.cve.org/CVERecord?id=CVE-2026-149566
+  - https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937

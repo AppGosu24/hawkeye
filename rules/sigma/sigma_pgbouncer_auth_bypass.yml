@@ -1,0 +1,138 @@
+# 2026-12-31 HawkEye 매일 보안 업그레이드
+# 근거: KISA 보호나라 2026-12-30 권고 — PgBouncer 1.26.2 미만 취약점 8종
+#   CVE-2026-145678 — auth_query 가 NULL 비밀번호를 반환하면 문자열 md5 를 비밀번호로 저장·허용
+#   CVE-2026-145679 — auth_type=hba 에서 복제 연결이 ldap HBA 규칙을 잘못 검사해 인증 우회
+#   CVE-2026-145680 — SCRAM 인증에서 빈 비밀번호 저장 계정의 빈 비밀번호 로그인 허용
+#   CVE-2026-145682 — auth_query 로그인 중 auth_user 연결 권한으로 질의 실행
+#   CVE-2026-145683 / 145684 — Use After Free (트랜잭션 풀 대형 CopyData, KILL 대기 클라이언트)
+#   CVE-2026-145681 — Double Free, CVE-2026-145686 — 과도하게 긴 평문 비밀번호로 응답 불능·충돌
+# 출처: https://www.krcert.or.kr/kr/bbs/view.do?bbsId=B0000133&categoryCode=&menuNo=205020&nttId=73351&pageIndex=1&searchCnd=&searchWrd=
+#       https://www.pgbouncer.org/changelog.html#pgbouncer-126x
+# 모의 로그로만 검증한다. 실제 서버를 스캔하거나 공격하지 않는다.
+title: PgBouncer 1.26.2 미만 인증 우회·NULL/md5 비밀번호·복제 HBA 우회·과대 패킷 시도 (CVE-2026-145678~145684 · 145686)
+id: hk-sigma-0015
+status: experimental
+description: >-
+  PostgreSQL 연결 풀러 PgBouncer 1.26.2 미만(Vault 서버)의 인증 우회·이상 동작 취약점을 노린 흔적을
+  찾습니다. auth_query 가 NULL 비밀번호를 반환한 계정이 문자열 md5 를 비밀번호로 로그인하거나(145678),
+  auth_type=hba 에서 복제(replication) 연결이 ldap HBA 규칙으로 허용되거나(145679), SCRAM 인증에서
+  빈 비밀번호 로그인이 통과되거나(145680), 과도하게 긴 비밀번호·패킷을 보내 응답 불능·충돌을
+  유발하거나(145686), KILL 로 데이터베이스를 끊은 뒤 대기 클라이언트가 해제된 풀을 참조하는
+  Use After Free(145684) 흔적이 로그에 남으면 탐지합니다. 2026-12-30 KISA 보호나라 권고에 포함됐습니다.
+author: HawkEye
+level: high
+tags:
+  - attack.initial_access
+  - attack.t1078
+  - cve.2026-145678
+  - cve.2026-145679
+  - cve.2026-145680
+  - cve.2026-145684
+  - cve.2026-145686
+logsource:
+  category: application
+detection:
+  selection_pgbouncer_context:
+    message|contains:
+      - 'pgbouncer'
+      - 'auth_query'
+      - 'auth_type=hba'
+      - 'auth_type = hba'
+      - 'scram-sha-256'
+      - 'pool_mode'
+      - 'max_prepared_statements'
+  selection_md5_or_null_password:
+    message|contains:
+      - 'password=md5'
+      - 'password is md5'
+      - 'with password md5'
+      - 'accepted password md5'
+      - 'null password'
+      - 'password is null'
+      - 'null scram'
+      - 'empty scram'
+      - 'scram password is empty'
+      - 'empty password'
+      - 'password is empty'
+      - 'password=none'
+      - 'passwordless login'
+      - 'login with empty password'
+  selection_hba:
+    message|contains:
+      - 'auth_type=hba'
+      - 'auth_type = hba'
+      - 'pg_hba'
+      - 'hba file'
+      - 'hba rule'
+  selection_replication:
+    message|contains:
+      - 'replication connection'
+      - 'replication=true'
+      - 'replication=yes'
+      - 'replication=on'
+      - 'replication=1'
+      - 'replication db'
+      - 'database=replication'
+      - 'replication client'
+      - 'physical replication'
+      - 'logical replication'
+  selection_oversize_password:
+    message|contains:
+      - 'password too long'
+      - 'over-long password'
+      - 'overlong password'
+      - 'password exceeds'
+      - 'maximum password length'
+      - 'clear-text password too long'
+      - 'password length limit'
+      - 'packet too large'
+      - 'packet is too large'
+      - 'exceeds max_packet_size'
+      - 'startup message too large'
+      - 'startup packet too large'
+      - 'startupmessage too large'
+      - 'too-long user name'
+      - 'oversized startup'
+  selection_kill:
+    message|contains:
+      - 'kill '
+      - 'kill;'
+      - 'database killed'
+      - 'killed database'
+  selection_waiting:
+    message|contains:
+      - 'waiting client'
+      - 'still pointed'
+      - 'freed pool'
+      - 'zombie client'
+  selection_crash_or_uaf:
+    message|contains:
+      - 'use after free'
+      - 'use-after-free'
+      - 'double free'
+      - 'out-of-bounds read'
+      - 'segmentation fault'
+      - 'signal 11'
+      - 'sigsegv'
+      - 'core dumped'
+      - 'assertion failed'
+  condition: >-
+    selection_pgbouncer_context and (
+      selection_md5_or_null_password or
+      (selection_hba and selection_replication) or
+      selection_oversize_password or
+      selection_crash_or_uaf or
+      (selection_kill and selection_waiting)
+    )
+falsepositives:
+  - 실제 비밀번호가 문자 그대로 'md5' 인 계정 (사용하지 말고 즉시 교체 권고)
+  - 운영자가 KILL 명령으로 데이터베이스를 재시작하며 클라이언트 연결이 끊기는 정상 점검 (승인된 작업 시간대와 구분)
+  - 부하 테스트가 아주 긴 비밀번호로 로그인을 시도하는 경우 (점검 계정·시간대 화이트리스트로 구분)
+references:
+  - https://www.krcert.or.kr/kr/bbs/view.do?bbsId=B0000133&categoryCode=&menuNo=205020&nttId=73351&pageIndex=1&searchCnd=&searchWrd=
+  - https://www.pgbouncer.org/changelog.html#pgbouncer-126x
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-145678
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-145679
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-145680
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-145684
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-145686
