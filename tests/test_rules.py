@@ -727,7 +727,7 @@ class CliRulesTest(unittest.TestCase):
         result = self._run("samples/normal.log", "--no-color", "--default-rules")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("판정: 안전", result.stdout)
-        self.assertIn("보안 룰: 15개 적용", result.stdout)
+        self.assertIn("보안 룰: 19개 적용", result.stdout)
 
     def test_broken_rule_warns_but_still_analyzes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
