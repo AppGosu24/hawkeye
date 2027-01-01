@@ -1,0 +1,175 @@
+# 2027-01-01 HawkEye 매일 보안 업그레이드
+# 근거: CISA KEV 2026-12-31 추가 — Halo Service Solutions HaloPSA 인증 우회 (Halo2Shell)
+#   CVE-2026-160777 — /api/Tickets 비인증 요청을 신뢰된 티켓 가져오기(Slack import 등) 경로로 우회해
+#                     extra_actions / sqllookup 으로 공격자 제어 SQL 실행 → 관리자 API 앱 생성,
+#                     관리자 비밀번호 재설정, 티켓 삭제, 이메일 템플릿 미리보기 경유 RCE
+#                     (CVSS v3.1 9.8 / v4.0 9.3, CWE-288, 'Halo2Shell', CISA KEV 2026-12-31)
+#   CVE-2026-160778 — /api/kbarticle/vote 인가 누락 (동반 취약점)
+# 출처: https://www.cisa.gov/news-events/alerts/2026/12/31/cisa-adds-one-known-exploited-vulnerability-catalog
+#       https://github.com/cisagov/kev-data/commit/8480c62a1851ed79b5f76a8ea4180f740f279553
+#       https://thehackernews.com/2027/01/cisa-orders-federal-agencies-to-patch.html
+# 모의 로그로만 검증한다. 실제 서버를 스캔하거나 공격하지 않는다.
+title: HaloPSA Halo2Shell 인증 우회·티켓 가져오기 SQL 실행·관리자 API 남용·KB 투표 인가 누락 시도 (CVE-2026-160777 · CVE-2026-160778)
+id: hk-sigma-0016
+status: experimental
+description: >-
+  Halo Service Solutions HaloPSA 의 Halo2Shell 인증 우회(CVE-2026-160777)와 동반 취약점
+  CVE-2026-160778 을 노린 요청을 찾습니다. /api/Tickets 로 비인증 요청을 보내 신뢰된 티켓
+  가져오기(Slack import 등) 경로를 타고 extra_actions·sqllookup 으로 SQL 을 실행하거나,
+  관리자 API 애플리케이션 생성·관리자 비밀번호 재설정·티켓 삭제·이메일 템플릿 미리보기
+  경유 실행을 시도하는 흔적, 그리고 /api/kbarticle/vote 인가 누락을 이용한 비인증·대량
+  투표 시도를 탐지합니다. 2026-12-31 CISA KEV 에 실제 악용이 확인되어 등재됐습니다.
+author: HawkEye
+level: critical
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.t1505
+  - cve.2026-160777
+  - cve.2026-160778
+logsource:
+  category: webserver
+detection:
+  selection_halo_context:
+    message|contains:
+      - 'halopsa'
+      - 'halo2shell'
+      - '/api/tickets'
+      - '/api/ticket/'
+      - '/api/kbarticle'
+      - '/api/emailtemplate'
+      - '/api/templates'
+      - 'halo service'
+      - 'halo-service'
+  selection_tickets:
+    message|contains:
+      - '/api/tickets'
+  selection_sql:
+    message|contains:
+      - 'extra_actions'
+      - 'extraactions'
+      - 'extra-action'
+      - 'sqllookup'
+      - 'sql_lookup'
+      - 'sql-lookup'
+      - 'sqlquery'
+      - 'sql_query'
+      - 'execute sql'
+      - 'exec sql'
+      - 'raw sql'
+      - 'union select'
+      - 'union all select'
+      - 'xp_cmdshell'
+      - 'waitfor delay'
+      - 'pg_sleep('
+      - 'sleep('
+      - 'benchmark('
+      - 'information_schema'
+      - 'sysobjects'
+      - '; drop table'
+      - ';drop table'
+      - '; select '
+      - ';select '
+      - "or '1'='1'"
+      - 'or 1=1'
+  selection_import_bypass:
+    message|contains:
+      - 'slack'
+      - 'ticket-import'
+      - 'ticket_import'
+      - 'ticketimport'
+      - 'import_source'
+      - 'importsource'
+      - 'import source'
+      - 'trusted import'
+      - 'ticket import'
+      - 'import ticket'
+      - 'importtickets'
+      - 'import/tickets'
+  selection_anonymous:
+    message|contains:
+      - 'anonymous'
+      - 'unauthenticated'
+      - 'unauth'
+      - 'no auth'
+      - 'no session'
+      - 'without session'
+      - 'missing auth'
+      - 'auth bypass'
+      - 'x-halo-import'
+      - 'x-import-source'
+      - 'user=-'
+      - 'userid=0'
+      - 'user_id=0'
+      - 'user=0'
+      - 'sessionid=null'
+  selection_admin_action:
+    message|contains:
+      - '/api/applications'
+      - 'api application'
+      - 'api_application'
+      - 'apiapplication'
+      - 'administrator api'
+      - 'create application'
+      - '/api/roles'
+      - '/api/admin'
+      - '/api/users/resetpassword'
+      - 'resetpassword'
+      - 'reset password'
+      - 'password reset'
+      - 'delete ticket'
+      - 'deleteticket'
+      - 'delete /api/tickets'
+      - 'delete /api/ticket/'
+  selection_template_preview:
+    message|contains:
+      - 'template preview'
+      - 'templatepreview'
+      - 'preview template'
+      - 'previewtemplate'
+      - 'email template'
+      - 'emailtemplate'
+      - 'email_template'
+      - '/api/emailtemplate'
+      - '/api/templates'
+  selection_kb_vote:
+    message|contains:
+      - '/api/kbarticle/vote'
+      - 'kbarticle/vote'
+  selection_kb_abuse:
+    message|contains:
+      - 'anonymous'
+      - 'unauthenticated'
+      - 'unauth'
+      - 'no session'
+      - 'without session'
+      - 'user=-'
+      - 'userid=0'
+      - 'user_id=0'
+      - 'articleid=0'
+      - 'bulk'
+      - 'mass'
+      - 'vote_count'
+      - 'multiple vote'
+      - 'repeat vote'
+      - 'forged'
+      - 'sessionid=null'
+  condition: >-
+    selection_halo_context and (
+      (selection_tickets and (selection_sql or selection_admin_action or selection_template_preview)) or
+      (selection_tickets and selection_import_bypass and selection_anonymous) or
+      (selection_sql and (selection_admin_action or selection_template_preview or selection_import_bypass)) or
+      (selection_admin_action and selection_anonymous) or
+      (selection_template_preview and (selection_sql or selection_anonymous)) or
+      (selection_kb_vote and (selection_kb_abuse or selection_sql))
+    )
+falsepositives:
+  - 보안 점검 도구가 자사 HaloPSA 의 /api/Tickets·/api/kbarticle/vote 경로를 진단하는 경우
+  - 인증된 Slack 티켓 가져오기 연동이 정상적으로 티켓을 가져오는 경우 (익명·인증 우회 표시가 없는 정상 import)
+  - 관리자가 콘솔에서 정상적으로 API 애플리케이션을 만들거나 비밀번호를 재설정하는 경우 (익명 표시가 없는 정상 관리자 요청)
+references:
+  - https://www.cisa.gov/news-events/alerts/2026/12/31/cisa-adds-one-known-exploited-vulnerability-catalog
+  - https://github.com/cisagov/kev-data/commit/8480c62a1851ed79b5f76a8ea4180f740f279553
+  - https://thehackernews.com/2027/01/cisa-orders-federal-agencies-to-patch.html
+  - https://www.cve.org/CVERecord?id=CVE-2026-160777
+  - https://www.cve.org/CVERecord?id=CVE-2026-160778

@@ -93,9 +93,9 @@ class NewSigmaRuleFilesTest(unittest.TestCase):
 
     def test_all_new_rule_files_load_without_issues(self) -> None:
         self.assertEqual(self.engine.issues, [])
-        self.assertEqual(self.engine.summary()["sigma"], 15)
+        self.assertEqual(self.engine.summary()["sigma"], 17)
         self.assertEqual(self.engine.summary()["yara"], 4)
-        self.assertEqual(self.engine.summary()["total"], 19)
+        self.assertEqual(self.engine.summary()["total"], 21)
         names = [rule.name for rule in self.engine]
         for filename, prefix in NEW_RULE_FILES.items():
             path = RULES_DIR / filename
