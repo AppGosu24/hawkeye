@@ -201,7 +201,7 @@ curl -s -X POST http://127.0.0.1:8080/api/analyze \
 
 ## Detection rules (Sigma / YARA)
 
-The bundled set is 19 rules — Sigma 15, YARA 4 — implemented by a pure-Python parser and evaluator
+The bundled set is 21 rules — Sigma 17, YARA 4 — implemented by a pure-Python parser and evaluator
 (`hawkeye/rules.py`), so no external engine is required:
 
 - Sigma: ARTEX automated-agent activity, credential access / dump commands, web RCE & command-injection probes,
@@ -215,13 +215,17 @@ The bundled set is 19 rules — Sigma 15, YARA 4 — implemented by a pure-Pytho
   PaperCut NG/MF XML-RPC weak auth / Java deserialization / external API config tampering / scan path traversal
   (CVE-2026-94182 · CVE-2026-160619 · CVE-2026-160616 · CVE-2026-160618),
   VMware vCenter sendmail OS command injection (CVE-2026-149566),
-  and PgBouncer < 1.26.2 auth bypass / NULL-md5 password / replication HBA bypass / oversized packet
-  (CVE-2026-145678~145684 · CVE-2026-145686)
+  PgBouncer < 1.26.2 auth bypass / NULL-md5 password / replication HBA bypass / oversized packet
+  (CVE-2026-145678~145684 · CVE-2026-145686),
+  HaloPSA Halo2Shell alternate-path auth bypass / ticket-import SQL execution / admin API abuse /
+  KB vote missing authorization (CVE-2026-160777 · CVE-2026-160778),
+  and Ubiquiti UniFi OS path traversal / missing authorization / wrong-session exposure / ownership &
+  privilege manipulation / SQL injection (CVE-2026-162355~162364)
 - YARA: prompt-injection payload, jailbreak roleplay payload, web shell / reverse shell, encoded binary payload
 
-Latest update (2026-12-31): four Sigma rules added from the 2026-12-30 CISA KEV additions (Trellix HX Console and
-PaperCut NG/MF chains, VMware vCenter sendmail command injection) and the KISA advisory on PgBouncer 1.26.2.
-They are validated against mock logs only; no live server or blocking was tested.
+Latest update (2027-01-01): two Sigma rules added from the 2026-12-31 CISA KEV addition (HaloPSA Halo2Shell,
+CVE-2026-160777, with companion CVE-2026-160778) and the KISA advisory on Ubiquiti UniFi OS
+(CVE-2026-162355~162364). They are validated against mock logs only; no live server or blocking was tested.
 
 Use `--rules <path>` for your own files or directories, or paste rule text in the dashboard. Broken
 rules are reported and skipped; analysis continues.
@@ -340,7 +344,7 @@ For commercial licensing, **HawkEye Sentinel** (Crypto Exchange Edition) inquiri
 알려 주는 방어 전용 도구입니다.
 
 - **다섯 겹 방어**: ① 기계 속도 행동 이상 탐지(로그인 폭주·스프레이·경로 열거·유출) ② Sigma/YARA
-  시그니처 룰(기본 19개, 직접 작성 가능) ③ 노출면·피싱 메일 점검(포트 덤프, `.env`·설정 파일, `.eml`)
+  시그니처 룰(기본 21개, 직접 작성 가능) ③ 노출면·피싱 메일 점검(포트 덤프, `.env`·설정 파일, `.eml`)
   ④ 허니팟·카나리 미끼(미끼가 로그에 나타나면 위험 100/100) ⑤ **사람이 승인하는** 차단 권고
   (티켓·감사 로그·읽기용 스크립트·Slack/Discord/메일 본문)
 - **안전 원칙**: 보호 대상은 읽기 전용, 외부 서버 스캔·공격 없음, 차단·잠금은 자동 실행하지 않고
@@ -351,7 +355,7 @@ For commercial licensing, **HawkEye Sentinel** (Crypto Exchange Edition) inquiri
 - **의존성 없음**: Python 3.11 이상 + 표준 라이브러리만. 설치 과정이 없습니다.
 - **빠른 실행**: `python3 main.py samples/attack_spray.log` → 판정·점수·근거 출력,
   `--html` 로 보고서, `--serve` 로 대시보드(`http://127.0.0.1:8080`).
-- **테스트**: `python3 -m unittest discover -s tests` → 506개 전부 통과. 네트워크·셸 실행 코드가
+- **테스트**: `python3 -m unittest discover -s tests` → 517개 전부 통과. 네트워크·셸 실행 코드가
   없다는 것도 테스트가 소스 검사로 확인합니다.
 - **거래소 전용 에디션(HawkEye Sentinel)** 은 **별도의 비공개·상용 에디션**이며 이 저장소에 포함되지
   않습니다.
